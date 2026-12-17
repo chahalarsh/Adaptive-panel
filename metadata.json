@@ -1,0 +1,9 @@
+{
+  "uuid": "adaptive-panel@chahalarsh.github.io",
+  "name": "Adaptive Panel Colors",
+  "description": "Switches top bar text and icons between light and dark based on the pixels behind each item.",
+  "shell-version": ["51"],
+  "settings-schema": "org.gnome.shell.extensions.adaptive-panel",
+  "url": "https://chahalarsh.in",
+  "version-name": "1.0"
+}

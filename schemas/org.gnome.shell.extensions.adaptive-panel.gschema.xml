@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.adaptive-panel" path="/org/gnome/shell/extensions/adaptive-panel/">
+    <key name="mode" type="s"><default>'auto'</default></key>
+    <key name="light-color" type="s"><default>'#ffffff'</default></key>
+    <key name="dark-color" type="s"><default>'#1a1a1a'</default></key>
+    <key name="uniform" type="b"><default>false</default></key>
+    <key name="halo" type="b"><default>true</default></key>
+    <key name="transparent-panel" type="b"><default>true</default></key>
+    <key name="panel-opacity" type="i"><default>0</default></key>
+    <key name="poll-interval" type="i"><default>1500</default></key>
+    <key name="hysteresis" type="i"><default>15</default></key>
+    <key name="debug" type="b"><default>false</default></key>
+  </schema>
+</schemalist>
