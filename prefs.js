@@ -42,25 +42,65 @@ export default class AdaptivePanelPreferences extends ExtensionPreferences {
             g.add(row);
         };
 
+        const choice = (g, key, title, values, labels, subtitle = '') => {
+            const row = new Adw.ComboRow({title, subtitle,
+                model: Gtk.StringList.new(labels),
+                selected: Math.max(0, values.indexOf(s.get_string(key)))});
+            row.connect('notify::selected', () => s.set_string(key, values[row.selected]));
+            g.add(row);
+        };
+
         const colors = group('Colours');
-        const modes = ['auto', 'light', 'dark'];
-        const combo = new Adw.ComboRow({title: 'Mode',
-            model: Gtk.StringList.new(['Automatic', 'Always light', 'Always dark']),
-            selected: Math.max(0, modes.indexOf(s.get_string('mode')))});
-        combo.connect('notify::selected', () => s.set_string('mode', modes[combo.selected]));
-        colors.add(combo);
+        choice(colors, 'style', 'Style', ['macos', 'per-item'],
+            ['macOS (one colour for the whole bar)', 'Per item'],
+            'macOS picks white or black from the overall brightness behind the bar');
+        choice(colors, 'mode', 'Mode', ['auto', 'light', 'dark'],
+            ['Automatic', 'Always light', 'Always dark']);
         color(colors, 'light-color', 'Light foreground');
         color(colors, 'dark-color', 'Dark foreground');
-        toggle(colors, 'uniform', 'Same colour for all items');
-        toggle(colors, 'halo', 'Glow on difficult backgrounds');
+        toggle(colors, 'subtle-shadow', 'Soft shadow under light text',
+            'macOS style only');
+        toggle(colors, 'halo', 'Glow on difficult backgrounds', 'Per item style only');
+
+        const icons = group('Image icons');
+        choice(icons, 'image-icons', 'Coloured tray icons (e.g. OBS, ChatGPT)',
+            ['smart', 'original', 'tint', 'grey'],
+            ['Smart (recommended)', 'Keep original colours', 'Monochrome tint',
+                'Greyscale, flipped on dark bars'],
+            'Smart leaves coloured icons alone and recolours black, white or grey ones');
+        toggle(icons, 'image-icons-gate', 'Only recolour icons that are hard to see',
+            'Smart mode only');
+        const exclude = new Adw.EntryRow({
+            title: 'Keep original colours for these icons (comma-separated)',
+            text: s.get_string('image-icons-exclude'),
+        });
+        exclude.connect('changed', () => s.set_string('image-icons-exclude', exclude.text));
+        icons.add(exclude);
+
+        const look = group('Size');
+        spin(look, 'icon-scale', 'Icon size (%)', 80, 150, 5,
+            'The panel height stays fixed, so very large icons get clipped');
+        spin(look, 'text-scale', 'Text size (%)', 80, 150, 5);
+        spin(look, 'icon-boldness', 'Bolder icons', 0, 4, 1,
+            'Adds a same-colour glow; 0 is off. Replaces the other icon shadows');
 
         const panel = group('Panel');
         toggle(panel, 'transparent-panel', 'Transparent panel',
             'Turn off if another extension styles the panel');
         spin(panel, 'panel-opacity', 'Black tint (%)', 0, 100, 5);
 
+        const blur = group('Blur');
+        toggle(blur, 'blur', 'Frosted background',
+            'Do not combine with a separate panel blur extension');
+        choice(blur, 'blur-mode', 'Blur type', ['static', 'live'],
+            ['Static (blurred wallpaper, fastest)', 'Live (blurs what is behind)'],
+            'Use Live only if Static looks wrong');
+        spin(blur, 'blur-radius', 'Blur radius', 0, 60, 2);
+        spin(blur, 'blur-tint-opacity', 'Tint strength (%)', 0, 100, 5);
+        color(blur, 'blur-tint-color', 'Tint colour');
+
         const tuning = group('Detection');
-        spin(tuning, 'poll-interval', 'Recheck interval (ms)', 0, 10000, 250,
+        spin(tuning, 'poll-interval', 'Recheck interval (ms)', 0, 30000, 1000,
             '0 disables; used for video and scrolling content');
         spin(tuning, 'hysteresis', 'Flicker resistance (%)', 0, 100, 5);
         toggle(tuning, 'debug', 'Log decisions to the journal');
